@@ -1,0 +1,128 @@
+from flask import Flask, render_template_string, request
+from sklearn.naive_bayes import GaussianNB
+
+app = Flask(_name_)
+
+# ----- Simple Naive Bayes Model -----
+X_train = [
+    [85, 90, 88], [75, 70, 68], [92, 95, 98], 
+    [60, 65, 58], [78, 80, 75], [45, 50, 55]
+]
+y_train = [1, 0, 1, 0, 1, 0]  # 1 = Pass, 0 = Fail
+model = GaussianNB().fit(X_train, y_train)
+
+# ----- HTML Template -----
+HTML_TEMPLATE = """
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online LMS - Student Performance Predictor</title>
+    <style>
+        body {
+            font-family: "Segoe UI", sans-serif;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: #f1f1f1;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            width: 450px;
+            background-color: rgba(255, 255, 255, 0.1);
+            margin: 100px auto;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #00e6ac;
+        }
+        label {
+            font-weight: 600;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0 20px 0;
+            border: none;
+            border-radius: 5px;
+            background-color: rgba(255, 255, 255, 0.8);
+            color: #333;
+        }
+        button {
+            width: 100%;
+            background-color: #00e6ac;
+            color: black;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+        button:hover {
+            background-color: #03b890;
+        }
+        .result {
+            text-align: center;
+            font-size: 20px;
+            margin-top: 25px;
+            font-weight: bold;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 13px;
+            color: #ccc;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>🎓 Student Performance Analysis System</h2>
+        <form method="POST">
+            <label>Attendance (%)</label>
+            <input type="number" step="any" name="attendance" required>
+
+            <label>Assignment Marks</label>
+            <input type="number" step="any" name="assignment" required>
+
+            <label>Exam Marks</label>
+            <input type="number" step="any" name="exam" required>
+
+            <button type="submit">Predict Performance</button>
+        </form>
+
+        {% if result %}
+        <div class="result">
+            {{ result }}
+        </div>
+        {% endif %}
+        <div class="footer">Developed by Gopika A | AI Project</div>
+    </div>
+</body>
+</html>
+"""
+
+@app.route("/", methods=["GET", "POST"])
+def index():
+    result = None
+    if request.method == "POST":
+        try:
+            a = float(request.form["attendance"])
+            b = float(request.form["assignment"])
+            c = float(request.form["exam"])
+            prediction = model.predict([[a, b, c]])[0]
+            if prediction == 1:
+                result = "✅ Student is Likely to PASS"
+            else:
+                result = "❌ Student is at Risk of Failing"
+        except:
+            result = "⚠ Invalid input. Please try again."
+    return render_template_string(HTML_TEMPLATE, result=result)
+
+if _name_ == "_main_":
+    app.run(debug=True)
